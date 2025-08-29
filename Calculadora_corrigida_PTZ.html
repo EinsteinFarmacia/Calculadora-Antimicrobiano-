@@ -1,0 +1,739 @@
+
+<!DOCTYPE html>
+
+<html lang="pt-br">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Cálculo de Doses – Antimicrobianos em Obesidade</title>
+<style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 2rem;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    header img {
+      height: 80px;
+    }
+    .container {
+      background: white;
+      max-width: 700px;
+      margin: auto;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 1rem;
+    }
+    input, select {
+      width: 100%;
+      padding: 0.5rem;
+      margin-top: 0.2rem;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    select {
+      background-color: #f0f0f0;
+      font-weight: bold;
+    }
+    .radio-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    .result {
+      display: none;
+      margin-top: 2rem;
+      background-color: #e9f6ff;
+      padding: 1rem;
+      border-left: 5px solid #0078c2;
+    }
+    .result h3 {
+      margin-top: 0;
+    }
+    button {
+      flex: 1;
+      padding: 0.8rem;
+      background-color: #0078c2;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background-color: #005f98;
+    }
+  
+.tooltip {
+  position: relative;
+  display: inline-block;
+  cursor: help;
+  border-bottom: 1px dotted #0078c2;
+}
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  width: 280px;
+  background-color: #0078c2;
+  color: #fff;
+  text-align: left;
+  border-radius: 6px;
+  padding: 0.5rem;
+  position: absolute;
+  z-index: 1;
+  bottom: 125%;
+  left: 50%;
+  margin-left: -140px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+  opacity: 1;
+}
+</style>
+</head>
+<body>
+<header>
+<img alt="Hospital Israelita Albert Einstein" src="data:image/png;base64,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" style="max-width:140px; width:100%; height:auto; display:block; margin:0 auto;"/>
+</header>
+<div class="container">
+<h1 style="text-align: center; font-size: 1.6rem; margin-top: 0; margin-bottom: 1rem;">Cálculo de Doses – Antimicrobianos em Obesidade</h1>
+<label for="peso">Peso atualizado/Recente (Kg)</label>
+<input id="peso" placeholder="Ex: 82" step="0.1" type="number"/>
+<label for="altura">Altura (cm)</label>
+<input id="altura" placeholder="Ex: 172" step="1" type="number"/>
+<label>Sexo</label>
+<div class="radio-group">
+<label><input checked="" name="sexo" type="radio" value="masc"/> Masculino</label>
+<label><input name="sexo" type="radio" value="fem"/> Feminino</label>
+</div>
+<label for="antimicrobiano">Antimicrobiano</label>
+<select id="antimicrobiano">
+<option value="Aciclovir">Aciclovir</option><option value="Amicacina">Amicacina</option><option value="Anfotericina B lipossomal">Anfotericina B lipossomal</option><option value="Cidofovir">Cidofovir</option><option value="Daptomicina">Daptomicina</option><option value="Etambutol">Etambutol - Não padronizado</option><option value="Flucitosina">Flucitosina - Não padronizado</option><option value="Ganciclovir">Ganciclovir</option><option value="Gentamicina">Gentamicina</option><option value="Isoniazida">Isoniazina - Não padronizado</option><option value="Meropenem">Meropenem</option><option value="Micafungina">Micafungina</option><option value="Piperacilina-Tazobactam">Piperacilina-Tazobactam</option><option value="Pirazinamida">Pirazinamida - Não padronizado</option><option value="Polimixina B">Polimixina B</option><option value="Sulfametoxazol/Trimetoprima">Sulfametoxazol/Trimetoprima</option><option value="Tobramicina">Tobramicina</option><option value="Voriconazol">Voriconazol</option>
+</select>
+<div style="font-size: 0.8em; text-align: center; margin-top: 1rem; color: #555;">
+  Os medicamentos supracitados apresentam evidências científicas que justifiquem a necessidade de ajuste posológico em pacientes obesos – Atualização em Agosto/2025.
+</div>
+<p style="font-style: italic; margin-top: 0.5rem; color: #555;"></p>
+<div style="margin-top: 2rem; display: flex; justify-content: space-between; gap: 1rem;">
+<button onclick="calcular()">Checar ajuste</button>
+<button onclick="limparCampos()">Limpar dados</button>
+</div>
+<div id="imcAlert" style="display:none; margin-top: 1rem; background-color: #fff3cd; border-left: 5px solid #ffcc00; padding: 1rem;"><strong>Atenção:</strong><span id="imcMessage"></span></div><div class="result" id="resultado">
+<h3>Resultados</h3>
+<p>Preencha os dados acima para calcular.</p>
+</div>
+</div>
+<script>
+    const pesoInput = document.getElementById('peso');
+    const alturaInput = document.getElementById('altura');
+    const antimicrobianoSelect = document.getElementById('antimicrobiano');
+    const resultadoDiv = document.getElementById('resultado');
+    const dados = {
+  "Flucitosina - Não padronizado": {"peso":"Real","infusao":false,"monitoramento":false,"dose":"","observacao":""},
+  "Etambutol - Não padronizado": {"peso":"Real","infusao":false,"monitoramento":false,"dose":"","observacao":""},
+  "Isoniazina - Não padronizado": {"peso":"Real","infusao":false,"monitoramento":false,"dose":"","observacao":""},
+  "Pirazinamida - Não padronizado": {"peso":"Real","infusao":false,"monitoramento":false,"dose":"","observacao":""},
+  "Voriconazol": {"peso":"Real","infusao":false,"monitoramento":false,"dose":"","observacao":""},
+  "Micafungina": {"peso":"Real","infusao":false,"monitoramento":false,"dose":"","observacao":""},
+  "Polimixina B": {
+    "peso": "ABW",
+    "infusao": false,
+    "monitoramento": false,
+    "dose": "25.000–30.000 UI/kg/dia dividido a cada 12h",
+    "observacao": "Usar Peso Corporal Ajustado"
+  },
+  "Piperacilina-Tazobactam": {
+    "peso": "Real",
+    "infusao": true,
+    "monitoramento": false,
+    "dose": "4500 mg a cada 6–8h",
+    "observacao": "Considerar infusão estendida por 4 horas"
+  },
+  "Meropenem": {
+    "peso": "Real",
+    "infusao": true,
+    "monitoramento": false,
+    "dose": "1–2 g a cada 8h",
+    "observacao": "Considerar infusão estendida por 3 horas"
+  },
+  "Gentamicina": {
+    "peso": "ABW",
+    "infusao": false,
+    "monitoramento": false,
+    "dose": "5–7 mg/kg/dose a cada 24h",
+    "observacao": "Usar Peso Corporal Ajustado para dose inicial"
+  },
+  "Tobramicina": {
+    "peso": "ABW",
+    "infusao": false,
+    "monitoramento": false,
+    "dose": "5–7 mg/kg/dose a cada 24h",
+    "observacao": "Usar Peso Corporal Ajustado para dose inicial"
+  },
+  "Amicacina": {
+    "peso": "ABW",
+    "infusao": false,
+    "monitoramento": true,
+    "dose": "15–20 mg/kg/dose a cada 24h",
+    "observacao": "Usar Peso Corporal Ajustado para dose inicial"
+  },
+  "Daptomicina": {
+    "peso": "ABW",
+    "infusao": false,
+    "monitoramento": false,
+    "dose": "6–12 mg/kg/dose EV a cada 24h",
+    "observacao": "Usar Peso Corporal Ajustado"
+  },
+  "Aciclovir": {
+    "peso": "IBW",
+    "infusao": false,
+    "monitoramento": false,
+    "dose": "5–10 mg/kg EV a cada 8h",
+    "observacao": "IBW se IMC 30–40; ABW se IMC > 40"
+  },
+  "Cidofovir": {
+    "peso": "ABW",
+    "infusao": false,
+    "monitoramento": false,
+    "dose": "5 mg/kg EV 1x/semana",
+    "observacao": "Usar Peso Corporal Ajustado"
+  },
+  "Anfotericina B lipossomal": {
+    "peso": "ABW",
+    "infusao": false,
+    "monitoramento": false,
+    "dose": "3–5 mg/kg/dia EV",
+    "observacao": "Usar ABW ou peso real – máx. 500mg/dose"
+  },
+  "Flucitosina": {
+    "peso": "IBW",
+    "infusao": false,
+    "monitoramento": false,
+    "dose": "50–150 mg/kg/dia VO dividido a cada 6h",
+    "observacao": "Usar Peso Corporal Ideal"
+  },
+  "Etambutol": {
+    "peso": "IBW",
+    "infusao": false,
+    "monitoramento": false,
+    "dose": "Dose variável conforme indicação",
+    "observacao": "Usar Peso Corporal Ideal"
+  },
+  "Isoniazida": {
+    "peso": "IBW",
+    "infusao": false,
+    "monitoramento": false,
+    "dose": "Dose variável conforme indicação",
+    "observacao": "Usar Peso Corporal Ideal"
+  },
+  "Pirazinamida": {
+    "peso": "IBW",
+    "infusao": false,
+    "monitoramento": false,
+    "dose": "Dose variável conforme indicação",
+    "observacao": "Usar Peso Corporal Ideal"
+  }
+};
+
+    function calcular() {
+      const peso = parseFloat(pesoInput.value);
+      const altura = parseFloat(alturaInput.value);
+      const sexo = document.querySelector('input[name="sexo"]:checked').value;
+      const abx = antimicrobianoSelect.value;
+
+      if (!peso || !altura) return;
+
+      const imc = peso / Math.pow(altura / 100, 2);
+      const ibw = sexo === 'masc' ? (50 + 0.91 * (altura - 152.4)) : (45.5 + 0.91 * (altura - 152.4));
+      const abw = ibw + 0.4 * (peso - ibw);
+      const info = dados[abx];
+      let pesoUsado = info?.peso || 'Real';
+      
+let pesoTooltip = "";
+if (pesoUsado === "IBW") {
+  pesoTooltip = `<span class="tooltip">IBW<span class="tooltiptext">IBW é usado em drogas hidrossolúveis quando o excesso de tecido adiposo não contribui para o volume de distribuição.</span></span>`;
+} else if (pesoUsado === "ABW") {
+  pesoTooltip = `<span class="tooltip">ABW<span class="tooltiptext">ABW é preferido em medicamentos com distribuição parcial em tecido adiposo, como aminoglicosídeos.</span></span>`;
+} else {
+  pesoTooltip = `<span class="tooltip">real<span class="tooltiptext">Peso real é usado em fármacos lipofílicos ou com volume de distribuição amplo.</span></span>`;
+}
+const pesoTexto = `${pesoUsado === "IBW" ? ibw.toFixed(1) : pesoUsado === "ABW" ? abw.toFixed(1) : peso.toFixed(1)} kg (${pesoTooltip})`;
+
+                        pesoUsado === 'ABW' ? `${abw.toFixed(1)} kg (ABW)` :
+                        `${peso.toFixed(1)} kg (real)`;
+
+      if (abx === 'Polimixina B') { const bloco = `<h3>Resultados</h3><p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p><p><strong>Usar peso:</strong> ABW (Peso Corporal Ajustado) – ${abw.toFixed(1)} kg</p><p><strong>Para Polimixina B, recomenda-se:</strong></p><ul><li><strong>Dose usual:</strong> 25.000–30.000 UI/kg/dia dividido a cada 12h</li></ul><p><strong>Apresentação do medicamento:</strong><br>Polimixina B<br>• Pó liofilizado para reconstituição injetável<br>• 500.000 UI – Frasco-ampola</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+
+if (abx === 'Piperacilina-Tazobactam') {
+  const bloco = `<h3>Resultados</h3>` +
+  `<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +
+  `<p><strong>Usar:</strong> TBW (Peso Corporal Atual/Real) – ${peso.toFixed(1)} kg</p>` +
+  `<p><strong>Para o Piperacilina-Tazobactam, recomenda-se:</strong></p>` +
+  `<ul>` +
+  `<li>Dose usual: 4,5 g a cada 6–8h</li>` +
+  `<li>Recomenda-se infusão estendida por 4 horas</li>` +
+  `</ul>` +
+  `<p><strong>Apresentação do medicamento:</strong><br>` +
+  `• Piperacilina + tazobactam 4,5 g injetável (frasco-ampola)<br>` +
+  `• Piperacilina + tazobactam 2,25 g injetável (frasco-ampola)` +
+  `</p>`;
+  resultadoDiv.innerHTML = bloco;
+  resultadoDiv.style.display = 'block';
+  return;
+}
+
+
+if (abx === 'Meropenem') { const bloco = `<h3>Resultados</h3>` +
+`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +
+`<p><strong>Usar:</strong> TBW (Peso Corporal Atual/Real) – ${peso.toFixed(1)} kg</p>` +
+`<p><strong>Para o Meropenem, recomenda-se:</strong></p>` +
+`<ul>` +
+`<li>Dose usual: 1–2 g a cada 8h</li>` +
+`<li>Observação: Considerar infusão estendida por 3 horas. O ajuste de dose deve ser guiado por nível sérico (TDM) sempre que disponível. <a href="https://docinst.einstein.br/Document/Detail/66fc74544739411e93ff3df2583a5d17" target="_blank">Consulte procedimento institucional</a>.</li>` +
+`</ul>` +
+`<p><strong>Apresentação do medicamento:</strong><br>` +
+`Meropenem 1g injetável (frasco ampola)<br>` +
+`Meropenem 500mg injetável (frasco ampola)` +
+`</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+
+
+if (abx === 'Gentamicina') { const bloco = `<h3>Resultados</h3><p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p><p><strong>Usar:</strong> ABW (Peso Corporal Ajustado) - ${abw.toFixed(1)} kg </p><p><strong>Para a Gentamicina, recomenda-se:</strong></p><ul><li>Dose usual: 5–7 mg/kg/dose EV a cada 24h</li></ul><p><strong>Apresentação do medicamento:</strong><br>Gentamicina 40mg injetável (ampola 1mL)</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+if (abx === 'Tobramicina') { const bloco = `<h3>Resultados</h3>` +`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +`<p><strong>Usar:</strong> ABW (Peso Corporal Ajustado) - ${abw.toFixed(1)} kg </p>` +`<p><strong>Para a Tobramicina, recomenda-se:</strong></p>` +`<ul><li>Dose usual: 5–7 mg/kg/dose EV a cada 24h</li></ul>` +`<p><strong>Apresentação do medicamento:</strong><br>Tobramicina 75mg injetável (ampola 1,5mL)</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+if (abx === 'Amicacina') { const bloco = `<h3>Resultados</h3>` +`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +`<p><strong>Usar:</strong> ABW (Peso Corporal Ajustado) - ${abw.toFixed(1)} kg </p>` +`<p><strong>Para a Amicacina, recomenda-se:</strong></p>` +`<ul><li>Dose usual: 15–20 mg/kg/dose a cada 24h</li>` +`<li>Ajuste de dose deve ser guiado por nível sérico (TDM) sempre que disponível. <a href="https://docinst.einstein.br/Document/Detail/66fc74544739411e93ff3df2583a5d17" target="_blank">Consulte procedimento institucional</a>.</li></ul>` +`<p><strong>Apresentação do medicamento:</strong><br>Sulfato de Amicacina 500mg injetável (ampola 2mL)</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+
+if (abx === 'Daptomicina') { const bloco = `<h3>Resultados</h3>` +`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +`<p><strong>Usar:</strong> ABW (Peso Corporal Ajustado)  - ${abw.toFixed(1)} kg </p>` +`<p><strong>Para a Daptomicina, recomenda-se:</strong></p>` +`<ul><li>Dose usual: 6–10 mg/kg; em casos específicos, 12 mg/kg (off-label)</li></ul>` +`<p><strong>Apresentação do medicamento:</strong><br>Daptomicina 500mg frasco-ampola</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+if (abx === 'Aciclovir') { const bloco = `<h3>Resultados</h3>` +`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +`<p><strong>Usar:</strong> IBW (Peso Corporal Ideal) - ${ibw.toFixed(1)} kg </p>` +`<p><strong>Para o Aciclovir, recomenda-se:</strong></p>` +`<ul><li>Dose usual: 5–10 mg/kg EV a cada 8h</li></ul>` +`<p></p>` +`<p><strong>Apresentação do medicamento:</strong><br>` +`Aciclovir 250mg injetável (frasco ampola)<br>` +`` +`</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+if (abx === 'Flucitosina') { const bloco = `<h3>Resultados</h3>` +`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +`<p><strong>Usar:</strong> IBW (Peso Corporal Ideal) - ${ibw.toFixed(1)} kg </p>` +`<p><strong>Para a  Flucitosina, recomenda-se:</strong></p>` +`<ul><li>Dose usual: 50–150 mg/kg/dia VO dividido a cada 6h</li></ul>` +`<p><strong>Apresentação do medicamento não padronizado:</strong><br>` +`Flucitosina 500mg comprimido` +`</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+if (abx === 'Etambutol') { const bloco = `<h3>Resultados</h3>` +`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +`<p><strong>Usar:</strong> IBW (Peso Corporal Ideal) - ${ibw.toFixed(1)} kg </p>` +`<p><strong>Para o Etambutol, recomenda-se:</strong></p>` +`<ul><li>Dose variável conforme indicação</li></ul>` +`<p><strong>Apresentação do medicamento não padronizado:</strong><br>` +`Etambutol 400mg comprimido</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+if (abx === 'Isoniazida') { const bloco = `<h3>Resultados</h3>` +`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +`<p><strong>Usar:</strong> IBW (Peso Corporal Ideal) - ${ibw.toFixed(1)} kg </p>` +`<p><strong>Para o Isoniazida, recomenda-se:</strong></p>` +`<ul><li>Dose variável conforme indicação</li></ul>` +`<p><strong>Apresentação do medicamento não padronizado:</strong><br>` +`Isoniazida 100mg comprimido</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+if (abx === 'Pirazinamida') { const bloco = `<h3>Resultados</h3>` +`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +`<p><strong>Usar:</strong> IBW (Peso Corporal Ideal) - ${ibw.toFixed(1)} kg </p>` +`<p><strong>Para a Pirazinamida, recomenda-se:</strong></p>` +`<ul><li>Dose variável conforme indicação</li></ul>` +`<p><strong>Apresentação do medicamento não padronizado:</strong><br>` +`150 mg – comprimido dispersível e 500 mg – comprimido</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+if (abx === 'Voriconazol') { const bloco = `<h3>Resultados</h3>` +`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +`<p><strong>Usar:</strong> ABW (Peso Corporal Ajustado) - ${abw.toFixed(1)} kg </p>` +`<p><strong>Para o Voriconazol, recomenda-se:</strong></p>` +`<ul><li>Dose inicial: 6 mg/kg a cada 12 horas por 2 doses</li>` +`<li>Manutenção: 3–4 mg/kg a cada 12 horas</li>` +`<li><strong>Observação:</strong> Ajuste de dose deve ser guiado por nível sérico (TDM) sempre que disponível. <a href="https://docinst.einstein.br/Document/Detail/66fc74544739411e93ff3df2583a5d17" target="_blank"><a href="https://docinst.einstein.br/Document/Detail/66fc74544739411e93ff3df2583a5d17" target="_blank">Consulte procedimento institucional</a></a>.</li></ul>` +`<p><strong>Apresentação do medicamento:</strong><br>` +`Voriconazol 200mg injetável (frasco ampola)<br>` +`</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+if (abx === 'Micafungina') { const bloco = `<h3>Resultados</h3>` +`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +`<p><strong>Usar:</strong> TBW (Peso Corporal Atual/Real) - ${peso.toFixed(1)} kg </p>` +`<p><strong>Para a Micafungina, recomenda-se:</strong></p>` +`<ul><li>≤ 115 kg: 150 mg a cada 24 h</li>` +`<li>> 115 kg: 200 mg a cada 24 h</li></ul>` +`<p><strong>Apresentação do medicamento:</strong><br>` +`Micafungina 50mg injetável (frasco-ampola)</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+
+if (abx === 'Ganciclovir') { const bloco = `<h3>Resultados</h3>` +
+`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +
+`<p><strong>Usar:</strong> ABW (Peso Corporal Ajustado) - ${abw.toFixed(1)} kg</p>` +
+`<p><strong>Para o Ganciclovir, recomenda-se:</strong></p>` +
+`<ul>` +
+`<li>Dose de indução: 5mg/kg/dose, EV, 2x/dia</li>` +
+`<li>Dose de manutenção: 5mg/kg/dose, EV, 1x/dia</li>` +
+`</ul>` +
+`<p><strong>Apresentação do medicamento:</strong><br>` +
+`Ganciclovir sódico 500mg injetável (frasco ampola)` +
+`</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+
+
+if (abx === 'Sulfametoxazol/Trimetoprima') { const bloco = `<h3>Resultados</h3>` +
+`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +
+`<p><strong>Usar:</strong> ABW (Peso Corporal Ajustado) - ${abw.toFixed(1)} kg</p>` +
+`<p><strong>Para a Sulfametoxazol/Trimetoprima, recomenda-se:</strong></p>` +
+`<ul>` +
+`<li>Dose usual: 8-20mg/kg/dia EV dividido a cada 6-12h</li>` +
+`</ul>` +
+`<p><strong>Apresentação do medicamento:</strong><br>` +
+`Sulfametoxazol/Trimetoprima 400mg + 80mg em 5mL` +
+`</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+
+if (abx === 'Cidofovir') { const bloco = `<h3>Resultados</h3>` +`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +`<p><strong>Usar:</strong> ABW (Peso Corporal Ajustado) - ${abw.toFixed(1)} kg </p>` +`<p><strong>Para o Cidofovir, recomenda-se:</strong></p>` +`<ul><li>Dose usual: 5 mg/kg EV 1x/semana</li></ul>` +`<p><strong>Apresentação do medicamento:</strong><br>` +`Cidofovir 375mg/5mL frasco-ampola</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+
+if (abx === 'Anfotericina B lipossomal') { const bloco = `<h3>Resultados</h3>` +`<p><strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}</p>` +`<p><strong>Usar:</strong> TBW (Peso Corporal Atual/Real) - ${peso.toFixed(1)} kg </p>` +`<p><strong>Para a Anfotericina B lipossomal, recomenda-se:</strong></p>` +`<ul><li>Dose usual: 3–5 mg/kg/dia EV 1x/dia</li>` +`<li><strong>Observação:</strong> Peso real – máx. 500 mg/dose. Em casos excepcionais de mucormicose de SNC consultar SCIH e farmacêutico clínico</li></ul>` +`<p><strong>Apresentação do medicamento:</strong><br>` +`Anfotericina B lipossomal 50mg injetável</p>`; resultadoDiv.innerHTML = bloco; resultadoDiv.style.display = 'block'; return; }
+
+
+
+
+
+
+let mensagem = `<strong>IMC (Índice de Massa Corporal):</strong> ${imc.toFixed(1)}<br>` +
+                     `<strong>IBW (Peso Corporal Ideal):</strong> ${ibw.toFixed(1)} kg<br>` +
+                     `<strong>ABW (Peso Corporal Ajustado):</strong> ${abw.toFixed(1)} kg<br><br>` +
+                     `<strong>Usar:</strong> ${usarLinha}<br><br>` +
+                     `Para este paciente com IMC ${imc.toFixed(1)} e uso de <strong>${abx}</strong>, recomenda-se:<ul>`;
+
+      if (info?.dose) mensagem += `<li>Dose usual: <strong>${info.dose}</strong></li>`;
+      if (info?.infusao) mensagem += `<li>Recomenda-se infusão estendida.</li>`;
+      if (info?.monitoramento) mensagem += `<li>Necessário monitoramento por nível sérico.</li>`;
+      if (info?.observacao) mensagem += `<li><strong>Observação:</strong> ${info.observacao}</li>`;
+
+      mensagem += `</ul>`;
+      resultadoDiv.innerHTML = '<h3>Resultados</h3><p>' + mensagem + '</p>';
+      resultadoDiv.style.display = "block";
+    }
+
+    pesoInput.addEventListener('input', () => resultadoDiv.style.display = "none");
+    alturaInput.addEventListener('input', () => resultadoDiv.style.display = "none");
+    antimicrobianoSelect.addEventListener('change', () => resultadoDiv.style.display = "none");
+    document.querySelectorAll('input[name="sexo"]').forEach(r => r.addEventListener('change', () => resultadoDiv.style.display = "none"));
+
+    function limparCampos() {
+      pesoInput.value = '';
+      alturaInput.value = '';
+      document.querySelector('input[name="sexo"][value="masc"]').checked = true;
+      antimicrobianoSelect.selectedIndex = 0;
+      resultadoDiv.style.display = "none";
+      resultadoDiv.innerHTML = '<h3>Resultados</h3><p>Preencha os dados acima para calcular.</p>';
+    }
+  </script>
+<div style="margin-top: 3rem; text-align: center;">
+<button onclick="toggleReferencias()" style="padding: 0.5rem 1rem; font-weight: bold; background-color: #0078c2; color: white; border: none; border-radius: 5px; cursor: pointer;">📚 Visualizar referências</button>
+</div>
+<div id="referencias" style="display:none; margin-top: 1rem; font-size: 0.9rem; background-color: #f0f0f0; padding: 1rem; border-radius: 10px;">
+<h3 style="margin-top: 0;">Referências</h3>
+<ol>
+<li>Meng, Lina, et al. “Comprehensive Guidance for Antibiotic Dosing in Obese Adults.” <i>Pharmacotherapy</i>, vol. 37, no. 11, 2017, pp. 1415–1431. <a href="https://doi.org/10.1002/phar.2023" target="_blank">doi:10.1002/phar.2023</a></li>
+<li>Castro-Balado, Ana, et al. “Updated Antimicrobial Dosing Recommendations for Obese Patients.” <i>Antimicrobial Agents and Chemotherapy</i>, vol. 68, no. 5, 2024. <a href="https://doi.org/10.1128/aac.01719-23" target="_blank">doi:10.1128/aac.01719-23</a></li>
+<li>Amsden, Jarrett R., and Douglas Slain. “Dosing Antifungals in Obesity: A Literature Review.” <i>Current Fungal Infection Reports</i>, vol. 13, no. 1, 2019, pp. 21–32. <a href="https://doi.org/10.1007/s12281-019-0335-3" target="_blank">doi:10.1007/s12281-019-0335-3</a></li>
+<li>Caubergs, Valerie, et al. “Evaluation and Implementation of Optimized Antimicrobial Dosing Strategies in Obese and Underweight Patients.” <i>Infection</i>, 2024. <a href="https://doi.org/10.1007/s15010-024-02279-w" target="_blank">doi:10.1007/s15010-024-02279-w</a></li>
+<li>van Rhee, K. P., et al. “Patients with Obesity Should Be Recognised as a Special Patient Population...” <i>Clinical Pharmacokinetics</i>, vol. 63, no. 1, 2024, pp. 1–12. <a href="https://doi.org/10.1007/s40262-023-01332-5" target="_blank">doi:10.1007/s40262-023-01332-5</a></li>
+<li>de Castro, Belén Rodríguez, et al. “Dosificación de Cefazolina Prequirúrgica...” <i>Revista Española de Quimioterapia</i>, vol. 33, no. 3, 2020.</li>
+<li>UpToDate. <a href="https://www.uptodate.com" target="_blank">www.uptodate.com</a></li>
+<li>IBM Micromedex. <a href="https://www.micromedexsolutions.com" target="_blank">www.micromedexsolutions.com</a></li>
+<li>Sanford Guide.</li>
+</ol>
+</div>
+<script>
+function toggleReferencias() {{
+  const ref = document.getElementById("referencias");
+  ref.style.display = (ref.style.display === "none") ? "block" : "none";
+}}
+</script>
+<script>
+document.querySelectorAll('button').forEach(function(btn) {
+  if (btn.textContent.trim() === 'Checar ajuste') {
+    btn.addEventListener('click', function() {
+      const selectedDrug = document.getElementById('antimicrobiano').value;
+      const descriptionId = 'med-desc-info';
+      if (selectedDrug === 'Polimixina B' || selectedDrug === 'Piperacilina-Tazobactam' || selectedDrug === 'Meropenem') { const old = document.getElementById(descriptionId); if (old) old.remove(); return; }
+      const infoMap = {'Polimixina B': '• Pó liofilizado para reconstituição injetável<br>• 500.000 UI – Frasco-ampola', 'Piperacilina-Tazobactam': '• Pó para solução injetável<br>• 2,25 g e 4,5 g – Frasco-ampola', 'Meropenem': '• Pó para solução injetável<br>• 500 mg e 1 g – Frasco-ampola', 'Gentamicina': '• Solução injetável: 80 mg/2 mL – Ampolas', 'Tobramicina': '• Solução injetável: 75 mg/1,5 mL – Ampola', 'Amicacina': '• Solução injetável<br>• 500 mg/2 mL ou 250 mg/mL – Ampola', 'Daptomicina': '• Pó liofilizado para injeção<br>• 500 mg – Frasco-ampola', 'Aciclovir': '• Pó para solução injetável: 250 mg – Frasco-ampola<br>• Comprimidos: 200 mg', 'Anfotericina B lipossomal': '• Pó liofilizado para infusão intravenosa<br>• 50 mg – Frasco-ampola (Anfotericina B lipossomal)', 'Flucitosina': '• Cápsulas orais<br>• 250 mg e 500 mg (disponível Para retirada no SUS)', 'Etambutol': '• Comprimidos revestidos<br>• 400 mg (disponível Para retirada no SUS)', 'Isoniazida': '• Comprimidos revestidos<br>• 100 mg (disponível Para retirada no SUS)', 'Pirazinamida': '• Comprimidos revestidos<br>• 100 mg  (disponível Para retirada no SUS)'};
+      const resultBox = document.querySelector('.result');
+      const descriptionId = 'med-desc-info';
+
+      // Remove if already exists
+      const old = document.getElementById(descriptionId);
+      if (old) old.remove();
+
+      // Add new if found
+      if (infoMap[selectedDrug]) {
+        const newDiv = document.createElement('div');
+        newDiv.id = descriptionId;
+        newDiv.style.marginTop = '1rem';
+        newDiv.style.fontSize = '0.95rem';
+        newDiv.innerHTML = '<strong>' + selectedDrug + '</strong><br>' + infoMap[selectedDrug];
+        resultBox.appendChild(newDiv);
+      }
+    });
+  }
+});
+</script><script>
+document.getElementById("checkButton").addEventListener("click", function(event) {
+    const peso = parseFloat(document.getElementById("peso").value);
+    const altura = parseFloat(document.getElementById("altura").value);
+    if (!isNaN(peso) && !isNaN(altura)) {
+        const imc = peso / (altura * altura);
+        if (imc < 30) {
+            event.preventDefault();
+            const resultBox = document.querySelector(".result");
+            resultBox.style.display = "block";
+            resultBox.innerHTML = `<h3>IMC < 30 – cálculo com peso ajustado/ideal não se aplica. Usar o peso real do paciente.</h3><p><strong>IMC calculado:</strong> ${imc.toFixed(1)}</p>`;
+            return;
+        }
+    }
+});
+</script>
+<script>
+document.querySelector('button').addEventListener('click', function() {
+  const peso = parseFloat(document.getElementById('peso').value);
+  const altura = parseFloat(document.getElementById('altura').value) / 100;
+  const imc = peso / (altura * altura);
+
+  if (imc < 30) {
+    document.getElementById('imcAlert').style.display = 'block';
+    document.getElementById('imcMessage').innerText = `IMC < 30 – cálculo com peso ajustado não se aplica. Usar o peso real do paciente. IMC calculado: ${imc.toFixed(2)}`;
+    document.querySelector('.result').style.display = 'none';
+    return;
+  } else {
+    document.getElementById('imcAlert').style.display = 'none';
+  }
+
+  // Aqui segue o restante da lógica dos cálculos existentes...
+});
+</script>
+<script>
+(function(){
+  function onReady(fn){ if(document.readyState!=='loading'){ fn(); } else { document.addEventListener('DOMContentLoaded', fn); } }
+
+  onReady(function(){
+    try{
+      if (typeof dados !== 'object') return;
+
+      // 1) Texto TDM com hiperlink ("procedimento")
+      var TDM = 'Ajuste de dose deve ser guiado por nível sérico (TDM) sempre que disponível. ' +
+                '<a href="https://docinst.einstein.br/Document/Detail/66fc74544739411e93ff3df2583a5d17" target="_blank" rel="noopener">Consulte procedimento institucional</a>';
+
+      // 2) Piperacilina–Tazobactam → 4,5 g a cada 6–8h
+      if (dados["Piperacilina-Tazobactam"]) {
+        dados["Piperacilina-Tazobactam"].dose = "4,5 g a cada 6–8h";
+      }
+
+      // 3) Meropenem & Amicacina → anexar TDM + ativar monitoramento
+      ["Meropenem","Amicacina"].forEach(function(med){
+        if (!dados[med]) return;
+        dados[med].observacao = (dados[med].observacao ? dados[med].observacao + " | " : "") + TDM;
+        dados[med].monitoramento = true;
+      });
+
+      // 4) Voriconazol → peso ajustado + esquema + TDM
+      dados["Voriconazol"] = {
+        peso: "ABW",
+        infusao: false,
+        monitoramento: true,
+        dose: "Dose inicial: 6 mg/kg a cada 12 horas por 2 doses; seguido de manutenção de 3–4 mg/kg a cada 12 horas",
+        observacao: TDM
+      };
+
+      // 5) Micafungina → peso real + regra em 2 linhas + apresentação
+      dados["Micafungina"] = {
+        peso: "Real",
+        infusao: false,
+        monitoramento: false,
+        dose: "<strong>≤ 115 kg:</strong> 150 mg a cada 24 h<br><strong>&gt; 115 kg:</strong> 200 mg a cada 24 h",
+        observacao: "Apresentação: frasco 100 mg | Usar: Peso atual"
+      };
+
+      // 6) Daptomicina → 6–10 mg/kg; 12 mg/kg em casos específicos (off-label)
+      if (dados["Daptomicina"]) {
+        dados["Daptomicina"].dose = "6–10 mg/kg; em casos específicos, 12 mg/kg (off-label)";
+      }
+
+      // 7) Garantir opções no seletor
+      var select = document.getElementById('antimicrobiano');
+      function ensureOption(name){
+        if (!select) return;
+        var found = Array.from(select.options).some(function(o){ return o.text.trim().toLowerCase() === name.toLowerCase(); });
+        if (!found){
+          var opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          select.appendChild(opt);
+        }
+      }
+      ensureOption("Voriconazol");
+      ensureOption("Micafungina");
+
+      // 8) Pós-resultado: formatar Micafungina (sem observer) e ajustar apresentações de Aciclovir (remover 400 mg)
+      var btn = document.getElementById('checkButton');
+      var pesoEl = document.getElementById('peso');
+      var resultado = document.getElementById('resultado');
+
+      function formatMicafunginaEApresentacoes(){
+        if (!resultado || !select) return;
+        var med = select.value || (select.options[select.selectedIndex] ? select.options[select.selectedIndex].text : '');
+        var ul = resultado.querySelector('ul'); if (!ul) return;
+
+        // 8a) Reorganizar Micafungina
+        if ((med||'').toLowerCase().indexOf('micafungina') !== -1) {
+          var lis = Array.from(ul.querySelectorAll('li'));
+          var rules = lis.filter(function(li){ return /≤|<=|&gt;|>/.test(li.innerText) && /mg/i.test(li.innerText); });
+          var rec   = lis.find(function(li){ return /Recomendação pelo peso atual/i.test(li.innerText); });
+          var pres  = lis.find(function(li){ return /^\\s*Apresentação:/i.test(li.innerText); });
+          var others= lis.filter(function(li){ return rules.indexOf(li)===-1 && li!==rec && li!==pres; });
+          var p = parseFloat(String(pesoEl && pesoEl.value || '').replace(',','.'));
+          if (!rec && !isNaN(p)) {
+            rec = document.createElement('li');
+            rec.innerHTML = '<em>Recomendação pelo peso atual (' + p.toFixed(1) + ' kg): <strong>' + (p <= 115 ? '150 mg q24h' : '200 mg q24h') + '</strong>.</em>';
+          }
+          var frag = document.createDocumentFragment();
+          others.forEach(function(li){ frag.appendChild(li); });
+          if (rules.length){ var t1=document.createElement('li'); t1.innerHTML='<strong>Esquema de dose usual</strong>'; frag.appendChild(t1); rules.forEach(function(li){ frag.appendChild(li); }); }
+          if (rec){ var t2=document.createElement('li'); t2.innerHTML='<strong>Recomendação personalizada</strong>'; frag.appendChild(t2); frag.appendChild(rec); }
+          if (pres){ var t3=document.createElement('li'); t3.innerHTML='<strong>Apresentação</strong>'; frag.appendChild(t3); frag.appendChild(pres); }
+          while (ul.firstChild) ul.removeChild(ul.firstChild); ul.appendChild(frag);
+        }
+
+        // 8b) Ajustar texto de apresentações quando houver "Aciclovir"
+        var infoDiv = document.getElementById('med-desc-info');
+        if (infoDiv && /Aciclovir/i.test(infoDiv.textContent)) {
+          // Remover " e 400 mg" após "Comprimidos: 200 mg"
+          infoDiv.innerHTML = infoDiv.innerHTML.replace(/(Comprimidos:[^<]*200\\s*mg)\\s*e\\s*400\\s*mg/gi, '$1');
+        }
+      }
+
+      if (btn) btn.addEventListener('click', function(){ setTimeout(formatMicafunginaEApresentacoes, 0); });
+    }catch(e){ /* noop */ }
+  });
+})();
+</script>
+<script>
+(function(){
+  function ready(fn){ if(document.readyState!=='loading'){ fn(); } else { document.addEventListener('DOMContentLoaded', fn); } }
+  ready(function(){
+    try{
+      // Acertar a apresentação no objeto de dados, se existir
+      if (typeof apresentacoes === 'object' && apresentacoes["Aciclovir"]) {
+        apresentacoes["Aciclovir"] = apresentacoes["Aciclovir"]
+          .replace(/Comprimidos:\s*200\s*mg\s*e\s*400\s*mg/gi, "Comprimidos: 200 mg");
+      }
+    }catch(e){ /* noop */ }
+  });
+})();
+</script>
+<script>
+(function(){
+  function ready(fn){ if(document.readyState!=='loading'){ fn(); } else { document.addEventListener('DOMContentLoaded', fn); } }
+  function fixAciclovirInResults(){
+    try{
+      var cont = document.getElementById('resultado');
+      if (!cont) return;
+      var lis = cont.querySelectorAll('ul li');
+      lis.forEach(function(li){
+        var t = (li.textContent || '').trim();
+        if (/^Comprimidos:\s*200\s*mg\s*e\s*400\s*mg/i.test(t)) {
+          li.textContent = 'Comprimidos: 200 mg';
+        }
+      });
+    }catch(e){/* noop */}
+  }
+  ready(function(){
+    // First attempt on load (in case a result is already shown)
+    fixAciclovirInResults();
+    // Re-apply after calcular
+    var btn = document.getElementById('checkButton');
+    if (btn) btn.addEventListener('click', function(){ setTimeout(fixAciclovirInResults, 0); });
+  });
+})();
+</script>
+<!-- ===== ADDON Ambisome – unificar no painel de resultados nativo ===== -->
+<script>
+(function(){
+  const OPTION_VALUE = "anfotericina_b_lipossomal_ambisome_50mg";
+  const LABEL_MATCH  = /anfotericina\s*b\s*lipossomal|ambisome/i;
+  const MAX_DAILY = 500;
+  const BLOCK_ID = "ambisome-inline-block";
+
+  function br2(n){return (Math.round(n*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+  function findMedicationSelect(){
+    const selects = Array.from(document.querySelectorAll('select'));
+    for (const s of selects){
+      const options = Array.from(s.options).map(o => (o.text||'') + ' ' + (o.value||''));
+      if (options.some(t => /vanco|mina|meropen|cef|azitro|anfotericina|ambisome/i.test(t))) return s;
+    }
+    return null;
+  }
+
+  function ensureOption(select){
+    if (!select) return;
+    const exists = Array.from(select.options).some(o => LABEL_MATCH.test((o.text||'')) || (o.value||'').toLowerCase()===OPTION_VALUE);
+    if (!exists){
+      const opt = document.createElement('option');
+      opt.value = OPTION_VALUE;
+      opt.textContent = "Anfotericina B lipossomal – Ambisome 50 mg injetável";
+      select.appendChild(opt);
+    }
+  }
+
+  function findWeightField(){
+    let el = document.querySelector('input#peso,input[name*="peso" i],input[id*="peso" i]');
+    if (el) return el;
+    const labels = Array.from(document.querySelectorAll('label'));
+    for (const lb of labels){
+      const t = (lb.textContent||'').toLowerCase();
+      if (t.includes('peso atual') || (t.includes('peso') && t.includes('kg'))){
+        const forId = lb.getAttribute('for');
+        if (forId){
+          const cand = document.getElementById(forId);
+          if (cand) return cand;
+        }
+        const cand = lb.querySelector('input');
+        if (cand) return cand;
+      }
+    }
+    const cand = Array.from(document.querySelectorAll('input[type="number"],input')).find(i => /kg|peso/i.test(i.placeholder||'') || /kg|peso/i.test(i.id||''));
+    return cand || null;
+  }
+
+  function findNativeResultContainer(){
+    const headings = Array.from(document.querySelectorAll('h1,h2,h3,h4,strong,b')).filter(h => /resultad/i.test(h.textContent||''));
+    if (headings.length){
+      const h = headings[0];
+      const panel = h.closest('div,section,article') || document.body;
+      return panel;
+    }
+    const panels = Array.from(document.querySelectorAll('div,section,article')).filter(el => {
+      const cs = getComputedStyle(el);
+      return el.offsetHeight > 120 && cs.display !== 'none' && cs.visibility !== 'hidden';
+    }).sort((a,b)=>b.offsetHeight - a.offsetHeight);
+    return panels[0] || document.body;
+  }
+
+  function computeDose(peso){
+    const dMin = 3 * peso;
+    const dMax = 5 * peso;
+    const dMinCap = Math.min(dMin, MAX_DAILY);
+    const dMaxCap = Math.min(dMax, MAX_DAILY);
+    let faixa = `${br2(dMin)} a ${br2(dMax)} mg/dia`;
+    if (dMin !== dMinCap || dMax !== dMaxCap){
+      faixa += ` (aplicado limite máx. de ${MAX_DAILY} mg/dia: ${br2(dMinCap)} a ${br2(dMaxCap)} mg/dia)`;
+    }
+    return faixa;
+  }
+
+  function injectInlineBlock(container, faixa){
+    if (!container) container = document.body;
+    const old = document.getElementById(BLOCK_ID);
+    if (old && old.parentElement) old.parentElement.removeChild(old);
+
+    const wrap = document.createElement('div');
+    wrap.id = BLOCK_ID;
+    wrap.style.marginTop = '8px';
+    wrap.innerHTML = `
+      <div style="border-top:1px dashed #b7d5ea; margin:10px 0 0 0; padding-top:10px;">
+        <div style="font-weight:700; margin-bottom:6px;">Resultado do cálculo – Anfotericina B lipossomal <span style="font-size:11px; background:#eef4f8; color:#0d3a58; border:1px solid #d9e6f2; border-radius:999px; padding:2px 6px; margin-left:6px;">q24h</span></div>
+        <div><strong>Dose usual:</strong> ${faixa} – <strong>q24h</strong>.</div>
+        <div style="font-size:13px; margin-top:4px;">Não ultrapassar <strong>${MAX_DAILY} mg/dia</strong>. Em casos excepcionais (ex.: mucormicose de SNC), discutir com o SCIH e o farmacêutico clínico.</div>
+      </div>`;
+    container.appendChild(wrap);
+  }
+
+  function attach(select, weightInput){
+    const btns = Array.from(document.querySelectorAll('button, input[type="button"], input[type="submit"]'));
+    const candidates = btns.filter(b => /checar|calcular|resultado|calculo|cálculo|gerar/i.test(b.textContent||b.value||''));
+    const handler = function(){
+      const txt = (select && select.selectedOptions && select.selectedOptions[0] && select.selectedOptions[0].textContent || '').toLowerCase();
+      const val = (select && (select.value||'')).toLowerCase();
+      const isAnf = LABEL_MATCH.test(txt) || val === OPTION_VALUE;
+      if (!isAnf) return;
+      const peso = parseFloat((weightInput && weightInput.value || '').replace(',','.'));
+      if (isNaN(peso) || peso <= 0){ return; }
+      const faixa = computeDose(peso);
+      const container = findNativeResultContainer();
+      injectInlineBlock(container, faixa);
+    };
+    candidates.forEach(b => b.addEventListener('click', handler, {capture:true}));
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    const select = findMedicationSelect();
+    ensureOption(select);
+    const wt = findWeightField();
+    attach(select, wt);
+    const legacy = document.getElementById('addon-anfB-result');
+    if (legacy) legacy.style.display = 'none';
+  });
+})();
+</script>
+<!-- ===== /ADDON Ambisome ===== -->
+</body>
+</html>
